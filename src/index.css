@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Helvetica+Neue&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Custom styling for precise grid layout and active dot glow */
+.sophisticated-status-dot {
+  position: relative;
+}
+.sophisticated-status-dot::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: #00FFCC;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #00FFCC;
+}
+
+/* Custom styles for dark, clean interfaces */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: #222;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333;
+}
+
+/* Accent input range sliders */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #00FFCC;
+  cursor: pointer;
+  box-shadow: 0 0 6px #00FFCC;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #00FFCC;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 6px #00FFCC;
+}
+
+/* Keyframes for rotation and futuristic elements */
+@keyframes rotate-dashed {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-rotate-dashed {
+  animation: rotate-dashed 20s linear infinite;
+}
