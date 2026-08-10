@@ -62,7 +62,7 @@
         /* Sliders Container - Centered Horizontal Row on Bottom */
         .sliders-container {
             position: absolute;
-            bottom: 30px;
+            bottom: 60px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
@@ -70,19 +70,19 @@
             align-items: center;
             gap: 15px;
             pointer-events: auto;
-            background: rgba(232, 232, 232, 0.9);
+            background: rgba(15, 15, 15, 0.9);
             padding: 10px 14px;
-            border-radius: 4px;
-            border: 1px solid #d5d5d5;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-radius: 0;
+            border: 1px solid #333;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
             backdrop-filter: blur(4px);
         }
 
-        /* Circular Reset Button */
+        /* Sharp Reset Button */
         .ram-reset-btn {
             width: 28px;
             height: 28px;
-            border-radius: 50%;
+            border-radius: 0;
             background: #d93829; /* Rams Accent Red */
             border: none;
             outline: none;
@@ -90,7 +90,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
             transition: background 0.2s, transform 0.1s;
             padding: 0;
             margin-right: 5px;
@@ -119,7 +119,7 @@
         }
 
         .slider-label {
-            color: #555;
+            color: #aaa;
             font-family: 'Chakra Petch', sans-serif;
             font-weight: 600;
             font-size: 0.65rem;
@@ -130,15 +130,15 @@
         }
 
         .slider-val {
-            color: #111;
+            color: #fff;
         }
 
         .ram-slider {
             -webkit-appearance: none;
             width: 100%;
             height: 4px;
-            background: #d0d0d0;
-            border-radius: 2px;
+            background: #444;
+            border-radius: 0;
             outline: none;
         }
 
@@ -147,8 +147,8 @@
             appearance: none;
             width: 12px;
             height: 12px;
-            border-radius: 50%;
-            background: #333;
+            border-radius: 0;
+            background: #ccc;
             cursor: pointer;
             transition: background 0.2s, transform 0.1s;
         }
