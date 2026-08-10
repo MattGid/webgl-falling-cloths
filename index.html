@@ -1,13 +1,764 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Falling Cloths - Orbit View</title>
+    
+    <!-- Import Chakra Petch font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
 
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            font-family: 'Chakra Petch', sans-serif; /* Applied Chakra Petch */
+            user-select: none;
+            color: #222;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* UI Layer - Top Right (Optional content) */
+        #ui-layer {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            pointer-events: none;
+            color: #222;
+            text-align: right;
+        }
+        h1 {
+            margin: 0 0 5px 0;
+            font-weight: 700; /* Bolder for Chakra Petch */
+            letter-spacing: 2px;
+            font-size: 1rem;
+            color: #111;
+            text-transform: uppercase;
+        }
+        p {
+            margin: 0;
+            color: #555;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .key {
+            display: inline-block;
+            background: #e0e0e0;
+            padding: 2px 6px;
+            border-radius: 2px; /* Sharper corners fit the font better */
+            font-family: 'Chakra Petch', monospace;
+            font-weight: 600;
+            color: #222;
+            border: 1px solid #ccc;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* Joystick Shared Styles - Small & Aligned Left */
+        .joysticks-container {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            display: flex;
+            gap: 20px; /* Space between joysticks */
+            pointer-events: auto;
+        }
+
+        .joystick-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .joystick-base {
+            width: 40px; /* Scaled down 3x (from 120px) */
+            height: 40px;
+            background: #e4e4e4;
+            border: 1px solid #d5d5d5;
+            border-radius: 50%;
+            position: relative;
+            touch-action: none;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.08), 0 1px 1px rgba(255,255,255,0.8);
+            transition: border-color 0.2s;
+        }
+        .joystick-base:hover {
+            border-color: #c0c0c0;
+        }
+        .joystick-stick {
+            width: 14px; /* Scaled down ~3x (from 44px/50px) */
+            height: 14px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 2px 3px rgba(0,0,0,0.15), inset 0 1px 1px rgba(255,255,255,0.1);
+            cursor: grab;
+        }
+        
+        /* Dieter Rams Inspired specific colors */
+        #stick-turb {
+            background: #333;
+        }
+        #stick-color {
+            background: #777; /* Grayscale for Tone control */
+        }
+        #stick-tear {
+            background: #d93829; /* Iconic Rams muted red/orange */
+        }
+
+        .joystick-stick:active {
+            cursor: grabbing;
+        }
+        .joystick-label {
+            margin-top: 8px; /* Reduced margin */
+            color: #555;
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 600;
+            font-size: 0.6rem; /* Smaller label text */
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+        .val-display { 
+            color: #111; 
+            display: block; /* Put value on new line for compact view */
+            margin-top: 2px;
+        }
+        
+        /* UI Panel Styling override for Rams aesthetic */
+        .lil-gui { 
+            --background-color: #e8e8e8;
+            --text-color: #333;
+            --title-background-color: #d0d0d0;
+            --widget-color: #f4f4f4;
+            --hover-color: #fff;
+            --focus-color: #d93829;
+            --number-color: #d93829;
+            --string-color: #d93829;
+            --font-family: 'Chakra Petch', sans-serif; /* Applied font here too */
+        }
+    </style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+
+<!-- Container for small joysticks on the bottom left -->
+<div class="joysticks-container">
+    <!-- Left Joystick: Tone -->
+    <div class="joystick-wrapper">
+        <div class="joystick-base" id="base-color">
+            <div class="joystick-stick" id="stick-color"></div>
+        </div>
+        <div class="joystick-label">Tone<span class="val-display" id="val-color">0.0</span></div>
+    </div>
+
+    <!-- Center Joystick: Shredder -->
+    <div class="joystick-wrapper">
+        <div class="joystick-base" id="base-tear">
+            <div class="joystick-stick" id="stick-tear"></div>
+        </div>
+        <div class="joystick-label">Shred<span class="val-display" id="val-tear">0.0</span></div>
+    </div>
+
+    <!-- Right Joystick: Turbulence -->
+    <div class="joystick-wrapper">
+        <div class="joystick-base" id="base-turb">
+            <div class="joystick-stick" id="stick-turb"></div>
+        </div>
+        <div class="joystick-label">Wind<span class="val-display" id="val-turb">0.0</span></div>
+    </div>
+</div>
+
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+</script>
+
+<script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // --- Configuration ---
+    const CLOTH_SIZE = 50;  
+    const CLOTH_COUNT = 40; 
+
+    const CONFIG = {
+        resolution: 20,     // Default Poly Count
+        gravity: -0.8,
+        friction: 0.96,     
+        stiffness: 1.0,
+        tearStrain: 3.0,
+        interactionRadius: 15,
+        interactionForce: 3.0,
+        turbulence: 0.0,
+        toneShift: 0.0,
+        chaos: 0.0,
+        opacity: 0.95,
+        wireframe: true,
+    };
+
+    // --- Shader Code ---
+    const vertexShader = `
+        varying vec3 vViewPosition;
+        varying vec3 vNormal;
+        varying float vDistortion;
+
+        void main() {
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            gl_Position = projectionMatrix * mvPosition;
+            vViewPosition = -mvPosition.xyz;
+            vNormal = normalMatrix * normal;
+            vDistortion = position.y; 
+        }
+    `;
+
+    const fragmentShader = `
+        uniform vec3 uColorHigh;
+        uniform vec3 uColorLow;
+        uniform float uOpacity;
+        uniform vec3 uLightPos;
+
+        varying vec3 vViewPosition;
+        varying vec3 vNormal;
+        varying float vDistortion;
+
+        void main() {
+            vec3 normal = normalize(vNormal);
+            if (!gl_FrontFacing) normal = -normal;
+
+            vec3 viewDir = normalize(vViewPosition);
+            vec3 lightDir = normalize(uLightPos - vViewPosition);
+
+            // Dieter Rams inspired matte finish (diffuse lighting, no harsh shine)
+            float diffuse = max(dot(normal, lightDir), 0.0);
+            
+            // Soft wrap lighting for fabric feel
+            float mixVal = 0.3 + 0.7 * diffuse;
+            vec3 albedo = mix(uColorLow, uColorHigh, mixVal);
+
+            // Very subtle rim light instead of glowing fresnel
+            float rim = 1.0 - max(dot(viewDir, normal), 0.0);
+            rim = smoothstep(0.6, 1.0, rim) * 0.15;
+            
+            vec3 finalColor = albedo + vec3(rim);
+
+            gl_FragColor = vec4(finalColor, uOpacity);
+        }
+    `;
+
+    // --- Physics Classes ---
+
+    class Particle {
+        constructor(x, y, z) {
+            this.x = x; this.y = y; this.z = z;
+            this.ox = x; this.oy = y; this.oz = z;
+            this.pinned = false;
+        }
+
+        update(dt, time) {
+            const vx = (this.x - this.ox) * CONFIG.friction;
+            const vy = (this.y - this.oy) * CONFIG.friction;
+            const vz = (this.z - this.oz) * CONFIG.friction;
+
+            this.ox = this.x;
+            this.oy = this.y;
+            this.oz = this.z;
+
+            // 1. Smooth Turbulence (Wind)
+            const turbX = Math.sin(time * 0.5 + this.y * 0.05) * CONFIG.turbulence;
+            const turbZ = Math.cos(time * 0.3 + this.x * 0.05) * CONFIG.turbulence;
+
+            // 2. Chaos / Shredder Force (Jitter)
+            let chaosX = 0, chaosY = 0, chaosZ = 0;
+            if (CONFIG.chaos > 0.01) {
+                const force = CONFIG.chaos * 2.0; 
+                chaosX = (Math.random() - 0.5) * force;
+                chaosY = (Math.random() - 0.5) * force;
+                chaosZ = (Math.random() - 0.5) * force;
+            }
+
+            this.x += vx + turbX * dt + chaosX;
+            this.y += vy + CONFIG.gravity * dt * dt + chaosY;
+            this.z += vz + turbZ * dt + chaosZ;
+        }
+
+        reset(x, y, z) {
+            this.x = x; this.y = y; this.z = z;
+            this.ox = x; this.oy = y; this.oz = z;
+        }
+    }
+
+    class Constraint {
+        constructor(p1, p2, dist) {
+            this.p1 = p1;
+            this.p2 = p2;
+            this.restLength = dist;
+            this.active = true;
+            this.triangles = []; 
+        }
+
+        resolve() {
+            if (!this.active) return false;
+
+            const dx = this.p2.x - this.p1.x;
+            const dy = this.p2.y - this.p1.y;
+            const dz = this.p2.z - this.p1.z;
+            const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+            if (dist > this.restLength * CONFIG.tearStrain) {
+                this.active = false;
+                return true; 
+            }
+
+            const diff = (this.restLength - dist) / dist;
+            const scalar = diff * 0.5 * CONFIG.stiffness;
+
+            const offsetX = dx * scalar;
+            const offsetY = dy * scalar;
+            const offsetZ = dz * scalar;
+
+            this.p1.x -= offsetX;
+            this.p1.y -= offsetY;
+            this.p1.z -= offsetZ;
+
+            this.p2.x += offsetX;
+            this.p2.y += offsetY;
+            this.p2.z += offsetZ;
+
+            return false;
+        }
+    }
+
+    // --- Cloth Entity ---
+
+    class Cloth {
+        constructor(scene, startY, resolution) {
+            this.particles = [];
+            this.constraints = [];
+            this.initialIndices = [];
+            this.center = new THREE.Vector3();
+            this.resolution = resolution;
+            
+            // Generate unique random base shade (Grayscale)
+            this.baseShade = Math.random() * 0.6;
+            
+            this.geometry = new THREE.BufferGeometry();
+            this.initPhysics(startY);
+            
+            // Black and White Grayscale tones
+            const cHigh = new THREE.Color().setHSL(0, 0, this.baseShade + 0.3);
+            const cLow = new THREE.Color().setHSL(0, 0, this.baseShade);
+
+            this.uniforms = {
+                uColorHigh: { value: cHigh },
+                uColorLow: { value: cLow },
+                uOpacity: { value: CONFIG.opacity },
+                uLightPos: { value: new THREE.Vector3(20, 50, 50) }
+            };
+
+            this.material = new THREE.ShaderMaterial({
+                uniforms: this.uniforms,
+                vertexShader: vertexShader,
+                fragmentShader: fragmentShader,
+                side: THREE.DoubleSide,
+                transparent: true,
+                wireframe: CONFIG.wireframe
+            });
+
+            this.mesh = new THREE.Mesh(this.geometry, this.material);
+            this.mesh.frustumCulled = false;
+            scene.add(this.mesh);
+        }
+
+        initPhysics(startY) {
+            const cols = this.resolution;
+            const rows = this.resolution;
+            const spacing = CLOTH_SIZE / cols;
+
+            const positions = [];
+            const indices = [];
+
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const px = (x - cols/2) * spacing;
+                    const py = startY + (y - rows/2) * spacing;
+                    const pz = 0; // Extremely smooth start
+                    
+                    this.particles.push(new Particle(px, py, pz));
+                    positions.push(px, py, pz);
+                }
+            }
+
+            const getIdx = (x, y) => y * cols + x;
+            const constraintMap = new Map();
+            const addLink = (i1, i2) => {
+                const p1 = this.particles[i1];
+                const p2 = this.particles[i2];
+                const dist = Math.sqrt((p1.x-p2.x)**2 + (p1.y-p2.y)**2 + (p1.z-p2.z)**2);
+                const c = new Constraint(p1, p2, dist);
+                this.constraints.push(c);
+                constraintMap.set(`${Math.min(i1,i2)},${Math.max(i1,i2)}`, c);
+            };
+
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const i = getIdx(x, y);
+                    if (x < cols - 1) addLink(i, i + 1);
+                    if (y < rows - 1) addLink(i, i + cols);
+                    if (x < cols - 1 && y < rows - 1) addLink(i, i + cols + 1);
+                }
+            }
+
+            for (let y = 0; y < rows - 1; y++) {
+                for (let x = 0; x < cols - 1; x++) {
+                    const i = getIdx(x, y);
+                    const right = i + 1;
+                    const bottom = i + cols;
+                    const bottomRight = i + cols + 1;
+
+                    const t1_idx = indices.length;
+                    indices.push(i, bottom, right);
+                    const t2_idx = indices.length;
+                    indices.push(bottom, bottomRight, right);
+
+                    const linkTri = (pA, pB, tIdx) => {
+                        const key = `${Math.min(pA,pB)},${Math.max(pA,pB)}`;
+                        if (constraintMap.has(key)) constraintMap.get(key).triangles.push(tIdx);
+                    };
+
+                    linkTri(i, right, t1_idx);
+                    linkTri(i, bottom, t1_idx);
+                    linkTri(bottom, right, t1_idx);
+                    linkTri(bottom, bottomRight, t2_idx);
+                    linkTri(right, bottomRight, t2_idx);
+                    linkTri(bottom, right, t2_idx);
+                }
+            }
+
+            this.initialIndices = indices.slice();
+            this.geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            this.geometry.setIndex(indices);
+            this.geometry.attributes.position.usage = THREE.DynamicDrawUsage;
+        }
+
+        respawn(startY) {
+            const cols = this.resolution;
+            const rows = this.resolution;
+            const spacing = CLOTH_SIZE / cols;
+            
+            const randomX = (Math.random() - 0.5) * 100;
+            const randomZ = (Math.random() - 0.5) * 100;
+
+            let idx = 0;
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const px = (x - cols/2) * spacing + randomX;
+                    const py = startY + (y - rows/2) * spacing;
+                    const pz = randomZ; // Apply offset, but keep surface completely flat
+                    this.particles[idx].reset(px, py, pz);
+                    idx++;
+                }
+            }
+            this.constraints.forEach(c => c.active = true);
+            this.geometry.setIndex(this.initialIndices.slice());
+            this.geometry.index.needsUpdate = true;
+        }
+
+        update(dt, time, interactionData) {
+            // Update Color based on global tone shift
+            let tone = this.baseShade + CONFIG.toneShift;
+            tone = Math.max(0, Math.min(1, tone)); // Clamp 0 to 1
+            
+            this.uniforms.uColorHigh.value.setHSL(0, 0, Math.min(1.0, tone + 0.3));
+            this.uniforms.uColorLow.value.setHSL(0, 0, tone);
+
+            if (interactionData.hit && interactionData.cloth === this.mesh) {
+                const center = interactionData.point;
+                const radiusSq = CONFIG.interactionRadius * CONFIG.interactionRadius;
+                for(let p of this.particles) {
+                    const dx = p.x - center.x;
+                    const dy = p.y - center.y;
+                    const dz = p.z - center.z;
+                    const distSq = dx*dx + dy*dy + dz*dz;
+                    if(distSq < radiusSq) {
+                        const dist = Math.sqrt(distSq);
+                        const force = (1.0 - dist / CONFIG.interactionRadius) * CONFIG.interactionForce;
+                        p.x += (dx / dist) * force;
+                        p.y += (dy / dist) * force;
+                        p.z += (dz / dist) * force;
+                    }
+                }
+            }
+
+            let totalX = 0, totalY = 0, totalZ = 0;
+            for(let p of this.particles) {
+                p.update(dt, time);
+                totalX += p.x;
+                totalY += p.y;
+                totalZ += p.z;
+            }
+
+            this.center.set(
+                totalX / this.particles.length, 
+                totalY / this.particles.length, 
+                totalZ / this.particles.length
+            );
+
+            let torn = false;
+            for(let iter=0; iter<2; iter++) {
+                for(let c of this.constraints) {
+                    if (c.resolve()) {
+                        torn = true;
+                        const arr = this.geometry.index.array;
+                        c.triangles.forEach(t => {
+                            arr[t] = 0; arr[t+1] = 0; arr[t+2] = 0;
+                        });
+                    }
+                }
+            }
+            if (torn) this.geometry.index.needsUpdate = true;
+
+            const pos = this.geometry.attributes.position.array;
+            for(let i=0; i<this.particles.length; i++) {
+                pos[i*3] = this.particles[i].x;
+                pos[i*3+1] = this.particles[i].y;
+                pos[i*3+2] = this.particles[i].z;
+            }
+            this.geometry.attributes.position.needsUpdate = true;
+            this.geometry.computeVertexNormals();
+
+            if (this.center.y < -120) {
+                this.respawn(120);
+            }
+        }
+    }
+
+    // --- Main App ---
+
+    class ClothApp {
+        constructor() {
+            this.container = document.getElementById('canvas-container');
+            this.width = window.innerWidth;
+            this.height = window.innerHeight;
+            this.cloths = [];
+            this.mouse = new THREE.Vector2(999, 999);
+            this.isDragging = false;
+            
+            this.initThree();
+            this.initSimulation();
+            this.initInteraction();
+            this.initJoysticks();
+            
+            this.animate();
+        }
+
+        initThree() {
+            this.scene = new THREE.Scene();
+            // Light gray/off-white background characteristic of Rams design
+            this.scene.background = new THREE.Color(0xf0f0f0);
+            this.scene.fog = new THREE.FogExp2(0xf0f0f0, 0.008);
+
+            this.camera = new THREE.PerspectiveCamera(60, this.width / this.height, 0.1, 1000);
+            this.camera.position.set(0, 0, 150); 
+
+            this.renderer = new THREE.WebGLRenderer({ antialias: true });
+            this.renderer.setSize(this.width, this.height);
+            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            this.container.appendChild(this.renderer.domElement);
+
+            this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+            this.controls.enableDamping = true;
+            this.controls.autoRotate = true;
+            this.controls.autoRotateSpeed = 0.5;
+
+            // Soft, bright, neutral lighting
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(50, 80, 100);
+            this.scene.add(dirLight);
+            this.scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        }
+
+        initSimulation() {
+             // Clean up existing cloths
+            if (this.cloths.length > 0) {
+                this.cloths.forEach(c => {
+                    this.scene.remove(c.mesh);
+                    if (c.geometry) c.geometry.dispose();
+                    if (c.material) c.material.dispose();
+                });
+                this.cloths = [];
+            }
+
+            for(let i=0; i<CLOTH_COUNT; i++) {
+                const yPos = (Math.random() * 200) - 50;
+                const cloth = new Cloth(this.scene, yPos, CONFIG.resolution);
+                cloth.respawn(yPos);
+                this.cloths.push(cloth);
+            }
+        }
+
+        initInteraction() {
+            this.raycaster = new THREE.Raycaster();
+
+            const onMouseMove = (e) => {
+                this.mouse.x = (e.clientX / this.width) * 2 - 1;
+                this.mouse.y = -(e.clientY / this.height) * 2 + 1;
+            };
+
+            const onMouseDown = () => {
+                // Raycast to check if we clicked a cloth
+                this.raycaster.setFromCamera(this.mouse, this.camera);
+                const meshes = this.cloths.map(c => c.mesh);
+                const intersects = this.raycaster.intersectObjects(meshes);
+
+                if (intersects.length > 0) {
+                    this.isDragging = true;
+                    this.controls.enabled = false; // Disable orbit to allow tearing without rotating
+                }
+            };
+
+            const onMouseUp = () => {
+                this.isDragging = false;
+                this.controls.enabled = true; // Re-enable orbit
+            };
+
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mousedown', onMouseDown);
+            window.addEventListener('mouseup', onMouseUp);
+            
+            window.addEventListener('resize', () => {
+                this.width = window.innerWidth;
+                this.height = window.innerHeight;
+                this.camera.aspect = this.width / this.height;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(this.width, this.height);
+            });
+        }
+
+        initJoysticks() {
+            // Helper function for joystick logic
+            const setupJoystick = (baseId, stickId, valId, callback, mapFn) => {
+                const base = document.getElementById(baseId);
+                const stick = document.getElementById(stickId);
+                const valDisplay = document.getElementById(valId);
+                
+                let isDragging = false;
+                const radius = 12; // Scaled down travel radius (was 35)
+
+                const update = (clientY) => {
+                    const rect = base.getBoundingClientRect();
+                    const centerY = rect.top + rect.height / 2;
+                    let distY = centerY - clientY; 
+                    
+                    if (distY > radius) distY = radius;
+                    if (distY < -radius) distY = -radius;
+                    
+                    stick.style.transform = `translate(-50%, calc(-50% - ${distY}px))`;
+                    
+                    const norm = distY / radius; // -1 to 1
+                    
+                    const value = mapFn(norm);
+                    callback(value);
+                    valDisplay.innerText = value.toFixed(2);
+                };
+
+                const onDown = (e) => {
+                    isDragging = true;
+                    update(e.touches ? e.touches[0].clientY : e.clientY);
+                };
+                
+                const onMove = (e) => {
+                    if (!isDragging) return;
+                    update(e.touches ? e.touches[0].clientY : e.clientY);
+                };
+
+                const onUp = () => { isDragging = false; };
+
+                base.addEventListener('mousedown', onDown);
+                base.addEventListener('touchstart', onDown, {passive: false});
+                
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('touchmove', onMove, {passive: false});
+                
+                window.addEventListener('mouseup', onUp);
+                window.addEventListener('touchend', onUp);
+            };
+
+            // 1. Right Joystick: Turbulence (0.0 to 3.0)
+            setupJoystick('base-turb', 'stick-turb', 'val-turb', 
+                (val) => { CONFIG.turbulence = val; },
+                (norm) => {
+                    // Start at center (0px) = 0.0 default
+                    let v = norm * 2.5; 
+                    if (v < 0) v = 0;
+                    return v;
+                }
+            );
+
+            // 2. Left Joystick: Tone Shift (-1.0 to 1.0)
+            setupJoystick('base-color', 'stick-color', 'val-color',
+                (val) => { CONFIG.toneShift = val; },
+                (norm) => {
+                    return norm; // Shifts grayscale brightness
+                }
+            );
+
+            // 3. Center Joystick: Chaos
+            setupJoystick('base-tear', 'stick-tear', 'val-tear',
+                (val) => { CONFIG.chaos = val; },
+                (norm) => {
+                    let v = 0.5 + norm * 0.5; // Map -1..1 to 0..1 roughly
+                    if (norm < 0) v = 0; // Stick down = off
+                    else v = norm;       // Stick up = 0 to 1
+                    return v * 2.5; // Scale max intensity
+                }
+            );
+        }
+
+        animate() {
+            requestAnimationFrame(() => this.animate());
+            
+            const time = performance.now() * 0.001;
+            const physicsDt = 0.016; 
+
+            // Raycast (From Mouse Position)
+            this.raycaster.setFromCamera(this.mouse, this.camera);
+            const meshes = this.cloths.map(c => c.mesh);
+            const intersects = this.raycaster.intersectObjects(meshes);
+            
+            let interactionData = { hit: false };
+            // Only trigger tear interaction if dragging AND hitting something
+            if (this.isDragging && intersects.length > 0) {
+                interactionData = {
+                    hit: true,
+                    cloth: intersects[0].object,
+                    point: intersects[0].point
+                };
+            }
+
+            // Update Cloths
+            for(let cloth of this.cloths) {
+                cloth.update(physicsDt, time, interactionData);
+            }
+
+            this.controls.update();
+            this.renderer.render(this.scene, this.camera);
+        }
+    }
+
+    new ClothApp();
+
+</script>
+</body>
+</html>
