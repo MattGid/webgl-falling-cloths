@@ -204,18 +204,8 @@
     </div>
 </div>
 
-<script type="importmap">
-    {
-        "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-        }
-    }
-</script>
-
-<script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+    import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 
     // --- Configuration ---
     const CLOTH_SIZE = 50;  
@@ -595,13 +585,13 @@
         initThree() {
             this.scene = new THREE.Scene();
             // Light gray/off-white background characteristic of Rams design
-            this.scene.background = new THREE.Color(0xf0f0f0);
+            // this.scene.background = new THREE.Color(0xf0f0f0); // Disabled for transparency in Framer
             this.scene.fog = new THREE.FogExp2(0xf0f0f0, 0.008);
 
             this.camera = new THREE.PerspectiveCamera(60, this.width / this.height, 0.1, 1000);
             this.camera.position.set(0, 0, 150); 
 
-            this.renderer = new THREE.WebGLRenderer({ antialias: true });
+            this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             this.renderer.setSize(this.width, this.height);
             this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             this.container.appendChild(this.renderer.domElement);
