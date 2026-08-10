@@ -59,76 +59,103 @@
             box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
 
-        /* Joystick Shared Styles - Small & Aligned Left */
-        .joysticks-container {
+        /* Sliders Container - Centered Horizontal Row on Bottom */
+        .sliders-container {
             position: absolute;
             bottom: 30px;
-            left: 30px;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
-            gap: 20px; /* Space between joysticks */
+            flex-direction: row;
+            align-items: center;
+            gap: 15px;
             pointer-events: auto;
+            background: rgba(232, 232, 232, 0.9);
+            padding: 10px 14px;
+            border-radius: 4px;
+            border: 1px solid #d5d5d5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            backdrop-filter: blur(4px);
         }
 
-        .joystick-wrapper {
+        /* Circular Reset Button */
+        .ram-reset-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #d93829; /* Rams Accent Red */
+            border: none;
+            outline: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: background 0.2s, transform 0.1s;
+            padding: 0;
+            margin-right: 5px;
+        }
+
+        .ram-reset-btn:hover {
+            background: #c03023;
+            transform: scale(1.05);
+        }
+
+        .ram-reset-btn:active {
+            transform: scale(0.95);
+        }
+
+        .ram-reset-btn svg {
+            width: 12px;
+            height: 12px;
+            fill: #ffffff;
+        }
+
+        .slider-wrapper {
             display: flex;
             flex-direction: column;
-            align-items: center;
+            gap: 4px;
+            width: 90px; /* Compact width */
         }
 
-        .joystick-base {
-            width: 40px; /* Scaled down 3x (from 120px) */
-            height: 40px;
-            background: #e4e4e4;
-            border: 1px solid #d5d5d5;
-            border-radius: 50%;
-            position: relative;
-            touch-action: none;
-            box-shadow: inset 0 2px 6px rgba(0,0,0,0.08), 0 1px 1px rgba(255,255,255,0.8);
-            transition: border-color 0.2s;
-        }
-        .joystick-base:hover {
-            border-color: #c0c0c0;
-        }
-        .joystick-stick {
-            width: 14px; /* Scaled down ~3x (from 44px/50px) */
-            height: 14px;
-            border-radius: 50%;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            box-shadow: 0 2px 3px rgba(0,0,0,0.15), inset 0 1px 1px rgba(255,255,255,0.1);
-            cursor: grab;
-        }
-        
-        /* Dieter Rams Inspired specific colors */
-        #stick-turb {
-            background: #333;
-        }
-        #stick-color {
-            background: #777; /* Grayscale for Tone control */
-        }
-        #stick-tear {
-            background: #d93829; /* Iconic Rams muted red/orange */
-        }
-
-        .joystick-stick:active {
-            cursor: grabbing;
-        }
-        .joystick-label {
-            margin-top: 8px; /* Reduced margin */
+        .slider-label {
             color: #555;
             font-family: 'Chakra Petch', sans-serif;
             font-weight: 600;
-            font-size: 0.6rem; /* Smaller label text */
+            font-size: 0.65rem;
             letter-spacing: 1px;
             text-transform: uppercase;
-            text-align: center;
+            display: flex;
+            justify-content: space-between;
         }
-        .val-display { 
-            color: #111; 
-            display: block; /* Put value on new line for compact view */
-            margin-top: 2px;
+
+        .slider-val {
+            color: #111;
+        }
+
+        .ram-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #d0d0d0;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .ram-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #333;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .ram-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #d93829;
         }
         
         /* UI Panel Styling override for Rams aesthetic */
@@ -149,30 +176,31 @@
 
 <div id="canvas-container"></div>
 
-<!-- Container for small joysticks on the bottom left -->
-<div class="joysticks-container">
-    <!-- Left Joystick: Tone -->
-    <div class="joystick-wrapper">
-        <div class="joystick-base" id="base-color">
-            <div class="joystick-stick" id="stick-color"></div>
-        </div>
-        <div class="joystick-label">Tone<span class="val-display" id="val-color">0.0</span></div>
+<!-- Container for compact horizontal sliders centered on the bottom -->
+<div class="sliders-container">
+    <!-- Circular Reset Button on the Left -->
+    <button class="ram-reset-btn" id="btn-reset" title="Reset Simulation">
+        <svg viewBox="0 0 24 24">
+            <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+        </svg>
+    </button>
+
+    <!-- Slider: Tone -->
+    <div class="slider-wrapper">
+        <div class="slider-label">Tone <span class="slider-val" id="val-color">0.0</span></div>
+        <input type="range" min="-1" max="1" step="0.01" value="0" class="ram-slider" id="slider-color">
     </div>
 
-    <!-- Center Joystick: Shredder -->
-    <div class="joystick-wrapper">
-        <div class="joystick-base" id="base-tear">
-            <div class="joystick-stick" id="stick-tear"></div>
-        </div>
-        <div class="joystick-label">Shred<span class="val-display" id="val-tear">0.0</span></div>
+    <!-- Slider: Shredder -->
+    <div class="slider-wrapper">
+        <div class="slider-label">Shred <span class="slider-val" id="val-tear">0.0</span></div>
+        <input type="range" min="0" max="2.5" step="0.01" value="0" class="ram-slider" id="slider-tear">
     </div>
 
-    <!-- Right Joystick: Turbulence -->
-    <div class="joystick-wrapper">
-        <div class="joystick-base" id="base-turb">
-            <div class="joystick-stick" id="stick-turb"></div>
-        </div>
-        <div class="joystick-label">Wind<span class="val-display" id="val-turb">0.0</span></div>
+    <!-- Slider: Wind -->
+    <div class="slider-wrapper">
+        <div class="slider-label">Wind <span class="slider-val" id="val-turb">0.0</span></div>
+        <input type="range" min="0" max="2.5" step="0.01" value="0" class="ram-slider" id="slider-turb">
     </div>
 </div>
 
@@ -206,6 +234,7 @@
         chaos: 0.0,
         opacity: 0.95,
         wireframe: true,
+        reset: () => window.location.reload()
     };
 
     // --- Shader Code ---
@@ -558,7 +587,7 @@
             this.initThree();
             this.initSimulation();
             this.initInteraction();
-            this.initJoysticks();
+            this.initSliders();
             
             this.animate();
         }
@@ -646,84 +675,39 @@
             });
         }
 
-        initJoysticks() {
-            // Helper function for joystick logic
-            const setupJoystick = (baseId, stickId, valId, callback, mapFn) => {
-                const base = document.getElementById(baseId);
-                const stick = document.getElementById(stickId);
+        initSliders() {
+            // Helper function for slider logic
+            const setupSlider = (sliderId, valId, callback) => {
+                const slider = document.getElementById(sliderId);
                 const valDisplay = document.getElementById(valId);
                 
-                let isDragging = false;
-                const radius = 12; // Scaled down travel radius (was 35)
-
-                const update = (clientY) => {
-                    const rect = base.getBoundingClientRect();
-                    const centerY = rect.top + rect.height / 2;
-                    let distY = centerY - clientY; 
-                    
-                    if (distY > radius) distY = radius;
-                    if (distY < -radius) distY = -radius;
-                    
-                    stick.style.transform = `translate(-50%, calc(-50% - ${distY}px))`;
-                    
-                    const norm = distY / radius; // -1 to 1
-                    
-                    const value = mapFn(norm);
+                slider.addEventListener('input', (e) => {
+                    const value = parseFloat(e.target.value);
                     callback(value);
                     valDisplay.innerText = value.toFixed(2);
-                };
-
-                const onDown = (e) => {
-                    isDragging = true;
-                    update(e.touches ? e.touches[0].clientY : e.clientY);
-                };
-                
-                const onMove = (e) => {
-                    if (!isDragging) return;
-                    update(e.touches ? e.touches[0].clientY : e.clientY);
-                };
-
-                const onUp = () => { isDragging = false; };
-
-                base.addEventListener('mousedown', onDown);
-                base.addEventListener('touchstart', onDown, {passive: false});
-                
-                window.addEventListener('mousemove', onMove);
-                window.addEventListener('touchmove', onMove, {passive: false});
-                
-                window.addEventListener('mouseup', onUp);
-                window.addEventListener('touchend', onUp);
+                });
             };
 
-            // 1. Right Joystick: Turbulence (0.0 to 3.0)
-            setupJoystick('base-turb', 'stick-turb', 'val-turb', 
-                (val) => { CONFIG.turbulence = val; },
-                (norm) => {
-                    // Start at center (0px) = 0.0 default
-                    let v = norm * 2.5; 
-                    if (v < 0) v = 0;
-                    return v;
-                }
-            );
+            // 1. Wind (Turbulence) Slider
+            setupSlider('slider-turb', 'val-turb', (val) => {
+                CONFIG.turbulence = val;
+            });
 
-            // 2. Left Joystick: Tone Shift (-1.0 to 1.0)
-            setupJoystick('base-color', 'stick-color', 'val-color',
-                (val) => { CONFIG.toneShift = val; },
-                (norm) => {
-                    return norm; // Shifts grayscale brightness
-                }
-            );
+            // 2. Tone Shift Slider
+            setupSlider('slider-color', 'val-color', (val) => {
+                CONFIG.toneShift = val;
+            });
 
-            // 3. Center Joystick: Chaos
-            setupJoystick('base-tear', 'stick-tear', 'val-tear',
-                (val) => { CONFIG.chaos = val; },
-                (norm) => {
-                    let v = 0.5 + norm * 0.5; // Map -1..1 to 0..1 roughly
-                    if (norm < 0) v = 0; // Stick down = off
-                    else v = norm;       // Stick up = 0 to 1
-                    return v * 2.5; // Scale max intensity
-                }
-            );
+            // 3. Shredder (Chaos) Slider
+            setupSlider('slider-tear', 'val-tear', (val) => {
+                CONFIG.chaos = val;
+            });
+
+            // 4. Reset Button Action
+            const resetBtn = document.getElementById('btn-reset');
+            resetBtn.addEventListener('click', () => {
+                CONFIG.reset();
+            });
         }
 
         animate() {
