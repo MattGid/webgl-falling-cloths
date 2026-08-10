@@ -532,5 +532,3 @@
     }
 
     new ClothApp();
-
-
